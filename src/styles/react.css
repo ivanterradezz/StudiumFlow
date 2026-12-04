@@ -1,0 +1,106 @@
+.react-nav-icon {
+  width: 22px;
+  font-size: 22px;
+  line-height: 1;
+}
+.custom-subject {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+.custom-subject input {
+  flex: 1;
+  min-width: 0;
+}
+.form-error {
+  color: #aa3454;
+  line-height: 1.6;
+}
+.dashboard-grid > .focus-card {
+  height: 100%;
+}
+.subject-grid.expanded {
+  padding: 0 20px 20px;
+}
+.subject-mini progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--subject-color);
+}
+.catalog-option {
+  flex-direction: row;
+  margin: 0;
+}
+.catalog-option input {
+  width: 17px;
+}
+.filters input {
+  flex: 1;
+}
+.settings-body > form > input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.focus-card .help-text {
+  margin-top: 20px;
+}
+.calendar-card .day-tasks {
+  margin-top: 10px;
+}
+.study-block {
+  touch-action: auto;
+}
+dialog:has(.catalog-list) {
+  max-width: 850px;
+}
+.form-error + .dialog-actions {
+  margin-top: 12px;
+}
+@media (max-width: 730px) {
+  .nav-label {
+    display: none;
+  }
+  .react-nav-icon {
+    font-size: 20px;
+  }
+  .filters {
+    display: flex;
+  }
+  .filters input {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .custom-subject {
+    flex-wrap: wrap;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-grid > .focus-card {
+    height: auto;
+  }
+  .subject-grid.expanded {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 731px) and (max-width: 980px) {
+  .nav-label {
+    display: none;
+  }
+  .nav-item {
+    justify-content: center;
+    padding: 15px;
+  }
+  .react-nav-icon {
+    flex-shrink: 0;
+  }
+}
+.study-block {
+  touch-action: none;
+}
+.time-column:has(.study-block[style*="transform"]) {
+  z-index: 6;
+}
+.time-head {
+  z-index: 7;
+}

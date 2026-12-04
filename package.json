@@ -1,15 +1,18 @@
 {
   "name": "studiumflow",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Organizador personal de estudio con Node.js y SQLite",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test tests/*.test.js",
-    "desktop": "electron .",
-    "build:win": "electron-builder --win nsis --x64 --publish never"
+    "start": "npm run build && node server.js",
+    "dev": "node scripts/astro.mjs dev",
+    "test": "npm run build && node --test tests/*.test.js",
+    "desktop": "npm run build && electron .",
+    "build:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "format": "prettier --write src backend desktop tests server.js astro.config.mjs package.json",
+    "format:check": "prettier --check src backend desktop tests server.js astro.config.mjs package.json",
+    "build": "node scripts/astro.mjs build"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -21,8 +24,13 @@
     "electron-updater": "6.8.11"
   },
   "devDependencies": {
+    "@astrojs/react": "^7.1.9",
+    "astro": "^7.4.14",
     "electron": "45.6.1",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "build": {
     "appId": "com.studiumflow.desktop",
@@ -32,9 +40,11 @@
     },
     "files": [
       "desktop/**",
-      "public/**",
+      "dist/**",
       "server.js",
-      "package.json"
+      "package.json",
+      "backend/**",
+      "!node_modules/**/*.map"
     ],
     "win": {
       "target": "nsis",
@@ -54,6 +64,11 @@
         "repo": "StudiumFlow"
       }
     ],
-    "artifactName": "StudiumFlow-Setup-${version}.${ext}"
+    "artifactName": "StudiumFlow-Setup-${version}.${ext}",
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "asar": true
   }
 }

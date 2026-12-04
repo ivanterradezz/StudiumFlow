@@ -8,3 +8,6 @@ release/
 .electron-cache/
 
 .builder-cache/
+
+dist/
+.astro/
