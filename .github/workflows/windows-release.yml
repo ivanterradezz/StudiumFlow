@@ -1,0 +1,44 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:win
+      - name: Check desktop startup
+        shell: pwsh
+        run: |
+          $env:STUDIUMFLOW_SMOKE_TEST='1'
+          $env:SMOKE_DATA_ROOT=Join-Path $env:RUNNER_TEMP 'studiumflow-smoke'
+          $process=Start-Process 'release/win-unpacked/StudiumFlow.exe' -PassThru -RedirectStandardOutput 'smoke.log' -RedirectStandardError 'smoke-error.log'
+          if (!$process.WaitForExit(60000)) { $process.Kill(); throw 'Desktop startup timed out' }
+          Get-Content smoke.log
+          Get-Content smoke-error.log
+          if ($process.ExitCode -ne 0 -or !(Select-String -Path smoke.log -Pattern 'STUDIUMFLOW_DESKTOP_READY' -Quiet)) { throw 'Desktop startup failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudiumFlow-Windows
+          path: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: gh release create $env:GITHUB_REF_NAME release/*.exe release/*.blockmap release/latest.yml --title "StudiumFlow $env:GITHUB_REF_NAME" --generate-notes
+

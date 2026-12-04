@@ -1,0 +1,10 @@
+data/
+node_modules/
+*.log
+
+release/
+
+.electron-runtime/
+.electron-cache/
+
+.builder-cache/
