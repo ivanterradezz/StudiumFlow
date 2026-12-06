@@ -1,107 +1,46 @@
-# Estudio
+# StudiumFlow — React + Astro
 
-Organizador personal en español con tareas, selección de materias, método Pomodoro y agenda por horas. Backend Node.js y base de datos SQLite, sin dependencias externas.
+Organizador de estudio local con interfaz React, compilación estática Astro, backend Node.js y SQLite, y aplicación Windows Electron.
 
-## Iniciar en VS Code
+## Ejecutar
 
-Necesitas Node.js 22.13 o posterior (recomendado: Node.js 24).
+Instala Node.js 24 y ejecuta `npm ci` una vez.
 
-Abre la carpeta `estudio` y ejecuta:
+- `npm start`: compila Astro y abre el servidor web en http://127.0.0.1:3210.
+- `npm run dev`: inicia Astro con recarga de cambios y la API en el puerto local 3219. Usa la URL que imprime Astro.
+- `npm run desktop`: compila la interfaz y abre la ventana Electron.
+- `npm run build:win`: compila la interfaz y genera el instalador Windows en release/.
+- `npm test`: compila y ejecuta las seis pruebas de API, migraciones, copias y Pomodoro.
+- `npm run format` / `npm run format:check`: formato consistente del código.
 
-```sh
-npm start
-```
+## Arquitectura
 
-Abre **http://127.0.0.1:3210**. También puedes hacer doble clic en `iniciar.cmd` o pulsar F5 y elegir «Iniciar Estudio» en VS Code. Detén el servidor con Ctrl+C. `npm run dev` reinicia el servidor cuando editas archivos; recarga el navegador para ver los cambios.
+- `src/pages/index.astro`: documento HTML y montaje de la aplicación React.
+- `src/components/`: componentes de resumen, tareas, asignaturas, configuración, formularios, calendario y concentración.
+- `src/hooks/useStudy.jsx`: carga y mutaciones de la API, avisos y errores.
+- `src/hooks/usePomodoro.js`: puente React para el motor del temporizador; solo el panel del reloj se suscribe a los segundos.
+- `src/lib/`: catálogo y lógica de Pomodoro/persistencia independientes de React y cubiertos por pruebas.
+- `src/styles/`: estilos de la interfaz.
+- `server.js`: API HTTP y archivos compilados de dist/.
+- `backend/database.js`: esquema y acceso SQLite.
+- `desktop/`: ventana Windows, actualizaciones y copias comprimidas.
+- `scripts/astro.mjs`: arranque de compilación/desarrollo, con telemetría de Astro desactivada.
+- `dist/`: salida generada de Astro; se empaqueta con Electron.
 
-Si estás actualizando desde la primera versión, detén el servidor anterior y vuelve a iniciarlo. La base de datos se actualiza automáticamente y conserva los datos existentes.
+La interfaz ya no usa los controladores imperativos antiguos ni inserta pantallas con innerHTML. Los formularios y la navegación son componentes React. Astro y React son dependencias de desarrollo: el instalador incluye únicamente los archivos compilados del frontend y las dependencias del escritorio.
 
-## Primer acceso y configuración
+## Funciones
 
-La primera vez se abre un selector de asignaturas. El catálogo incluye materias comunes, lenguas (castellano, valenciano e idiomas), ciencias y tecnología, humanidades y ciencias sociales, artes e informática y otras optativas. Puedes buscar sin preocuparte por tildes y añadir cualquier materia personalizada. Es un catálogo orientativo, ampliable con los nombres que use tu centro.
+Selección inicial de materias y catálogo ampliable; configuración de materias sin pérdida de datos al desactivarlas; tareas editables con filtros, prioridad y notas; agenda diaria/semanal/mensual con bloques, repetición semanal, edición y arrastre; Pomodoro con pausas, rondas, descansos, sonido y recuperación al recargar; estadísticas y exportación JSON.
 
-Selecciona al menos una asignatura y pulsa «Empezar a organizarme». Si ya tenías datos de la versión anterior, tus materias aparecen seleccionadas y tus tareas y sesiones se conservan. No se crean datos de ejemplo en instalaciones nuevas.
+## Datos
 
-Desde **Configuración** puedes activar y desactivar materias, añadir otras y guardar tu selección. Desactivar conserva tareas, bloques y sesiones. Las tareas desactivadas se pueden consultar seleccionando su materia en el filtro de «Mis tareas»; los bloques existentes siguen visibles en la agenda. Desde **Asignaturas** puedes editar nombre y color.
+La versión web mantiene `data/estudio.sqlite`. La aplicación Windows mantiene su ubicación de usuario existente, accesible desde su menú. La migración de interfaz no cambia el esquema ni borra tus datos. Los ajustes y el historial están en SQLite; el estado del temporizador está en el navegador. Usa una sola pestaña para controlar el reloj.
 
-## Tareas
+Las copias de seguridad nuevas son .sqlite.gz, deduplicadas y con retención máxima de cinco y presupuesto de 50 MiB; siempre se conserva la más reciente. Las copias anteriores sin comprimir se conservan. Se pueden importar desde el asistente inicial de escritorio.
 
-Crea, edita, completa, busca y filtra tareas por asignatura y estado. Cada tarea tiene fecha de entrega, prioridad y notas opcionales. En el calendario se muestran como entregas del día; los bloques de estudio son reservas de tiempo independientes.
+## Windows y actualizaciones
 
-## Método Pomodoro
+Electron continúa siendo el contenedor de Windows; cambiar la interfaz a React no elimina su tamaño base. Se conservan español e inglés en el empaquetado. El instalador incluye su motor y no exige Node.js al usuario final.
 
-Configura en **Concentración** o **Configuración**:
-
-- Estudio: de 1 a 180 minutos.
-- Descanso corto: de 1 a 60 minutos.
-- Descanso largo: de 1 a 120 minutos.
-- Rondas de estudio por ciclo: de 1 a 12.
-- Inicio automático de descansos y/o del siguiente periodo de estudio.
-- Sonido al cambiar de fase (el navegador puede requerir interacción previa para reproducirlo).
-
-Elige una asignatura y comienza. Puedes pausar, continuar, reiniciar el ciclo o saltar un descanso. Tras cada estudio hay un descanso corto, salvo al completar el ciclo, cuando toca uno largo. Solo los periodos de estudio completados se suman al historial y al gráfico semanal.
-
-Los ajustes se guardan en SQLite. El temporizador activo y las sesiones pendientes de guardar se conservan en el almacenamiento local del navegador: puedes recargar y continuar. Usa una sola pestaña para controlar el temporizador. Si abres la página después de una fase vencida, se completa esa fase y la siguiente empieza al regresar; no se simulan sesiones de estudio durante horas de ausencia. Si falla la conexión, puedes reintentar el guardado sin duplicar la sesión.
-
-Para modificar los ajustes durante un ciclo, reinícialo primero. Tampoco se puede desactivar su materia mientras tiene una sesión en curso o pendiente de guardar.
-
-## Calendario de estudio
-
-- Vistas de **día, semana y mes**, botón Hoy, navegación por periodos y selector de fecha.
-- Pulsa una franja de media hora o «Bloque de estudio» y elige asignatura, fecha, inicio, fin, objetivo y notas.
-- Las horas se pueden ajustar al minuto en el formulario. Los bloques deben comenzar y terminar en el mismo día.
-- Repite una reserva semanalmente durante 2, 4, 8 o 12 semanas. Cada reserva creada se edita por separado.
-- Pulsa un bloque para editarlo o eliminarlo. Arrástralo dentro de la vista horaria para cambiar de día u hora, con ajuste a medias horas.
-- Se evitan solapamientos: si una franja ya está ocupada, el cambio no se guarda. Una serie semanal con conflicto no crea reservas parciales.
-- En móvil se abre inicialmente la vista diaria. Puedes usar también semana con desplazamiento horizontal y mes.
-
-Planificar tiempo no registra minutos estudiados: estos se añaden al completar un Pomodoro.
-
-## Datos y copias
-
-SQLite guarda la información en `data/estudio.sqlite`. Los cambios sobreviven a recargas y reinicios del servidor. Para una copia completa, detén el servidor y copia la carpeta `data`. Puedes exportar asignaturas, tareas, bloques, sesiones y configuración a JSON con «Exportar mis datos»; no se incluye importación de JSON.
-
-Aplicación local de un solo usuario. El servidor escucha únicamente en `127.0.0.1`; no hay cuentas, sincronización entre dispositivos ni publicación en Internet. El estado del temporizador pertenece al navegador que estés usando.
-
-## Archivos
-
-```text
-server.js                  Servidor, API, validación y migraciones SQLite
-public/index.html          Interfaz y formularios
-public/app.js              Resumen, tareas y navegación
-public/catalog.js          Catálogo ampliable de materias
-public/subject-settings.js Selección inicial y configuración de materias
-public/pomodoro.js         Lógica de ciclos y transiciones
-public/focus.js            Temporizador, ajustes, persistencia y sonido
-public/planner.js          Agenda horaria y reservas
-public/styles.css          Diseño base
-public/planner.css         Diseño de las funciones nuevas
-tests/                     Pruebas de API, migración y ciclos
-.vscode/launch.json        Configuración de depuración
-```
-
-## Verificar
-
-```sh
-npm test
-```
-
-Las pruebas usan bases temporales y comprueban persistencia tras reiniciar, migración desde la versión anterior, selección de materias sin pérdida de datos, ajustes Pomodoro, pausas, transiciones, recuperación, guardado sin duplicados, reservas semanales, conflictos y edición de bloques. No modifican tus datos.
-
-Puedes configurar `PORT` y `DB_PATH` mediante variables de entorno.
-
-## Aplicación Windows (v1.0.0)
-
-Ejecuta `npm ci` y `npm run desktop` para abrir la ventana de Windows. `npm run build:win` genera el instalador en `release/`. El instalador incluye el motor de ejecución: el usuario final no necesita Node.js ni VS Code.
-
-Los datos se guardan en la carpeta de usuario de StudiumFlow, accesible desde el menú «StudiumFlow > Abrir carpeta de datos». Al abrir por primera vez puedes importar la base `data/estudio.sqlite` de la web. En desarrollo se copia automáticamente si existe; el original se conserva. Se guardan las cinco copias de seguridad más recientes antes del arranque y antes de instalar actualizaciones.
-
-El menú «Buscar actualizaciones» consulta GitHub Releases. Para distribuir una actualización, aumenta la versión de package.json y package-lock.json y publica una etiqueta coincidente (por ejemplo, v1.0.1). El flujo `.github/workflows/windows-release.yml` prueba el proyecto, genera el instalador y publica el EXE, blockmap y latest.yml. Todos esos archivos deben permanecer juntos en la release pública para que el actualizador funcione. El flujo manual solo genera artefactos descargables.
-
-El instalador actual no tiene certificado de firma de código. Antes de distribuirlo ampliamente conviene configurar un certificado de firma de Windows. Las actualizaciones requieren una release pública publicada, no un borrador.
-
-
-## Historial de versiones
-
-- **1.0.0**: primera versión estable de Windows.
-- **Preliminares (pre)**: prototipos web anteriores; sus números antiguos no representan versiones estables del producto.
+Las actualizaciones se preparan en GitHub Releases mediante el workflow Windows installer cuando se decida publicar. El paquete local sin instalador se abre descomprimiendo todos los archivos y ejecutando StudiumFlow.exe. El instalador todavía no tiene firma digital.
