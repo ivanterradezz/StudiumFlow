@@ -1,6 +1,6 @@
 # StudiumFlow — React + Astro
 
-Organizador de estudio local con interfaz React, compilación estática Astro, backend Node.js y SQLite, y aplicación Windows Electron. Esta migración 1.2.0 está solo en local; no se ha subido a GitHub.
+Organizador de estudio local con interfaz React, compilación estática Astro, backend Node.js y SQLite, y aplicación Windows Electron.
 
 ## Ejecutar
 
@@ -43,4 +43,4 @@ Las copias de seguridad nuevas son .sqlite.gz, deduplicadas y con retención má
 
 Electron continúa siendo el contenedor de Windows; cambiar la interfaz a React no elimina su tamaño base. Se conservan español e inglés en el empaquetado. El instalador incluye su motor y no exige Node.js al usuario final.
 
-Las actualizaciones se preparan en GitHub Releases mediante el workflow Windows installer cuando se decida publicar. No se han publicado estos cambios. El paquete local sin instalador se abre descomprimiendo todos los archivos y ejecutando StudiumFlow.exe. El instalador todavía no tiene firma digital.
+Las actualizaciones se preparan en GitHub Releases mediante el workflow Windows installer cuando se decida publicar. El paquete local sin instalador se abre descomprimiendo todos los archivos y ejecutando StudiumFlow.exe. El instalador todavía no tiene firma digital.

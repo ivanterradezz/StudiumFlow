@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStudy, dateKey, parseDay } from "../hooks/useStudy.jsx";
 import Modal, { SaveForm } from "./Modal.jsx";
 import { TaskList } from "./Tasks.jsx";
@@ -11,6 +11,26 @@ const add = (day, n) => {
   return dateKey(d);
 };
 export default function Calendar({ onEditTask }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let timeout;
+    function updateClock() {
+      clearTimeout(timeout);
+      const current = new Date();
+      setNow(current);
+      timeout = setTimeout(updateClock, 60_000 - (current.getTime() % 60_000));
+    }
+
+    updateClock();
+    document.addEventListener("visibilitychange", updateClock);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", updateClock);
+    };
+  }, []);
+
+  const today = dateKey(now);
+  const currentMinute = now.getHours() * 60 + now.getMinutes();
   const drag = useRef(null),
     suppressClick = useRef(false);
   const { state, mutate, notify } = useStudy();
@@ -244,6 +264,19 @@ export default function Calendar({ onEditTask }) {
                       );
                     }}
                   >
+                    {d === today && (
+                      <div
+                        className="calendar-now"
+                        style={{ top: (currentMinute / 60) * 56 }}
+                      >
+                        <time
+                          dateTime={time(currentMinute)}
+                          aria-label={`Hora actual: ${time(currentMinute)}`}
+                        >
+                          {time(currentMinute)}
+                        </time>
+                      </div>
+                    )}
                     {Array.from({ length: 48 }, (_, slot) => (
                       <button
                         key={slot}
