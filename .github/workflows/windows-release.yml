@@ -17,6 +17,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Build native Windows editions
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Version mismatch' }
+          .\native\package.ps1
+          .\native\package.ps1 -BundleNode
+          foreach ($edition in @('lite','portable')) {
+            Compress-Archive -Path "release/$edition/*" -DestinationPath "release/StudiumFlow-$edition-x64.zip"
+          }
       - run: npm run build:win
       - name: Check desktop startup
         shell: pwsh
@@ -32,6 +42,7 @@ jobs:
         with:
           name: StudiumFlow-Windows
           path: |
+            release/*.zip
             release/*.exe
             release/*.blockmap
             release/latest.yml
@@ -40,4 +51,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
-        run: gh release create $env:GITHUB_REF_NAME release/*.exe release/*.blockmap release/latest.yml --title "StudiumFlow $env:GITHUB_REF_NAME" --generate-notes
+        run: gh release create $env:GITHUB_REF_NAME release/*.zip release/*.exe release/*.blockmap release/latest.yml --title "StudiumFlow $env:GITHUB_REF_NAME" --generate-notes

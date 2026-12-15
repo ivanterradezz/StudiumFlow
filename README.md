@@ -44,3 +44,4 @@ Las copias de seguridad nuevas son .sqlite.gz, deduplicadas y con retención má
 Electron continúa siendo el contenedor de Windows; cambiar la interfaz a React no elimina su tamaño base. Se conservan español e inglés en el empaquetado. El instalador incluye su motor y no exige Node.js al usuario final.
 
 Las actualizaciones se preparan en GitHub Releases mediante el workflow Windows installer cuando se decida publicar. El paquete local sin instalador se abre descomprimiendo todos los archivos y ejecutando StudiumFlow.exe. El instalador todavía no tiene firma digital.
+Consulta [Windows con Rust y WebView2](native/README.md) para Lite, Portable y actualizaciones.

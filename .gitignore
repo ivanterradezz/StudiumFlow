@@ -11,3 +11,5 @@ release/
 
 dist/
 .astro/
+
+native/target/
